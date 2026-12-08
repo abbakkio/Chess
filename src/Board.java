@@ -1,17 +1,17 @@
 public class Board {
     Square[][] board = new Square[8][8];
-   Figure.Piece[] lastRowFigures = {
-           Figure.Piece.R,
-           Figure.Piece.N,
-           Figure.Piece.B,
-           Figure.Piece.Q,
-           Figure.Piece.K,
-           Figure.Piece.B,
-           Figure.Piece.N,
-           Figure.Piece.R
-   };
+    Figure.Piece[] lastRowFigures = {
+            Figure.Piece.R,
+            Figure.Piece.N,
+            Figure.Piece.B,
+            Figure.Piece.Q,
+            Figure.Piece.K,
+            Figure.Piece.B,
+            Figure.Piece.N,
+            Figure.Piece.R
+    };
 
-    public Board(){
+    public Board() {
         initBoard();
     }
 
@@ -32,12 +32,6 @@ public class Board {
         putPawns(6, Figure.Color.WHITE);
         putPawns(1, Figure.Color.BLACK);
         putFigures();
-//        putFigures(0, Figure.Piece.R);
-//        putFigures(1, Figure.Piece.N);
-//        putFigures(2, Figure.Piece.B);
-//        putValuable(3, Figure.Piece.Q);
-//        putValuable(4, Figure.Piece.K);
-
     }
 
     public void printBoard() {
@@ -64,19 +58,64 @@ public class Board {
     }
 
     void putFigures() {
-        for(int i = 0; i<=7; i++){
+        for (int i = 0; i <= 7; i++) {
             board[0][i].figure = new Figure(lastRowFigures[i], Figure.Color.BLACK);
             board[7][i].figure = new Figure(lastRowFigures[i], Figure.Color.WHITE);
         }
-//        int i = 7;
-//        board[0][deltaCorner].figure = new Figure(figure, Figure.Color.BLACK);
-//        board[0][i - deltaCorner].figure = new Figure(figure, Figure.Color.BLACK);
-//        board[7][i - deltaCorner].figure = new Figure(figure, Figure.Color.WHITE);
-//        board[7][deltaCorner].figure = new Figure(figure, Figure.Color.WHITE);
     }
 
-    void putValuable(int column, Figure.Piece figure) {
-        board[0][column].figure = new Figure(figure, Figure.Color.BLACK);
-        board[7][column].figure = new Figure(figure, Figure.Color.WHITE);
+    int[] translatePosition(String pos) {
+        if (pos == null || pos.length() != 2) {
+            throw new IllegalArgumentException("Invalid position: " + pos);
+        }
+
+        String[] letters = {"a", "b", "c", "d", "e", "f", "g", "h"};
+        int row;
+        try {
+            row = Integer.parseInt(pos.substring(1, 2));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid position: " + pos, e);
+        }
+        if (row < 1 || row > 8) {
+            throw new IllegalArgumentException("Invalid position: " + pos);
+        }
+
+        String column = pos.substring(0, 1);
+        int colIndex = -1;
+        for (int i = 0; i <= 7; i++) {
+            if (letters[i].equals(column)) {
+                colIndex = i;
+                break;
+            }
+        }
+        if (colIndex == -1) {
+            throw new IllegalArgumentException("Invalid position: " + pos);
+        }
+
+        return new int[]{8 - row, colIndex};
+    }
+
+    public void move(String s) {
+        if (s == null || s.length() != 5) {
+            throw new IllegalArgumentException("Invalid move: " + s);
+        }
+
+        String movingFigure = s.substring(0, 1);
+        int[] startPos = translatePosition(s.substring(1, 3));
+        int[] endPos = translatePosition(s.substring(3, 5));
+        Square startingSquare = board[startPos[0]][startPos[1]];
+
+        Figure figure = startingSquare.figure;
+        if (figure == null) {
+            throw new IllegalStateException("No piece at starting square: " + s.substring(1, 3));
+        }
+        if (!figure.piece.toString().equals(movingFigure)) {
+            throw new IllegalArgumentException(
+                    "Expected " + movingFigure + " at " + s.substring(1, 3) + ", found " + figure.piece
+            );
+        }
+
+        startingSquare.figure = null;
+        board[endPos[0]][endPos[1]].figure = figure;
     }
 }
