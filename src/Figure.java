@@ -1,21 +1,22 @@
 public class Figure {
+    public enum Color {
+        WHITE,
+        BLACK
+    }
     public enum Piece {
-        PAWN,
-        KNIGHT,
-        BISHOP,
-        ROOK,
-        QUEEN,
-        KING
+        P,
+        N,
+        B,
+        R,
+        Q,
+        K
     }
 
-    int x;
-    int y;
-    boolean color;
-    Piece piece = null;
+    Color color;
+    Piece piece;
 
-    public Figure(Piece piece, boolean color){
+    public Figure(Piece piece, Color color) {
         this.piece = piece;
         this.color = color;
-
     }
 }
