@@ -1,3 +1,7 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public class Board {
     Square[][] board = new Square[8][8];
     public boolean currentTurn = true;
@@ -114,19 +118,50 @@ public class Board {
         }
 
         if ((figure.color == Figure.Color.WHITE && currentTurn) || (figure.color == Figure.Color.BLACK && !currentTurn)) {
-            if ((endSquare.figure == null || endSquare.figure.color != startingSquare.figure.color) && startingSquare != endSquare) {
+            if (figure.canMoveTo(startingSquare, endSquare, board)) {
                 if (!figure.piece.toString().equalsIgnoreCase(movingFigure)) {
                     throw new IllegalArgumentException(
                             "Expected " + movingFigure + " at " + s.substring(1, 3) + ", found " + figure.piece
                     );
                 }
-                if (figure.isValidMove(startingSquare, endSquare, board)) {
-                    startingSquare.figure = null;
-                    board[endPos[0]][endPos[1]].figure = figure;
-                    currentTurn = !currentTurn;
+                startingSquare.figure = null;
+                board[endPos[0]][endPos[1]].figure = figure;
+                currentTurn = !currentTurn;
+            }
+        }
+    }
+
+    public void listAllMoves() {
+        List<String> possibleMoves = new ArrayList<>();
+        Figure.Color color = currentTurn ? Figure.Color.WHITE : Figure.Color.BLACK;
+
+        String letters = "abcdefgh";
+
+        for (int i = 0; i <= 7; i++) {
+            for (int j = 0; j <= 7; j++) {
+                if (board[i][j].figure != null) {
+                    String figure = board[i][j].figure.piece.toString();
+                    if (board[i][j].figure.color == color) {
+                        if (color == Figure.Color.BLACK) {
+                            figure = figure.toLowerCase(Locale.ROOT);
+                        }
+                        for (int x = 0; x <= 7; x++) {
+                            for (int y = 0; y <= 7; y++) {
+                                if (board[i][j].figure.canMoveTo(board[i][j], board[x][y], board)) {
+                                    String move = figure + letters.charAt(j) + (8 - i) + letters.charAt(y) + (8 - x);
+                                    possibleMoves.add(move);
+                                }
+                            }
+                        }
+                    }
                 }
 
             }
         }
+        System.out.print(possibleMoves + " ");
+    }
+
+    public void translateToChessNotation(Square start, Square end) {
+
     }
 }

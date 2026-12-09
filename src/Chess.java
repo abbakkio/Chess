@@ -6,9 +6,11 @@ public class Chess {
 
         while (true) {
             board.printBoard();
+            board.listAllMoves();
             Scanner scanner = new Scanner(System.in);
             String move = scanner.nextLine();
             board.move(move);
+
         }
 
     }

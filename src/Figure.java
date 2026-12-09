@@ -70,6 +70,12 @@ public abstract class Figure {
 
         return false;
     }
+
+    public boolean canMoveTo(Square start, Square end, Square[][] board) {
+        if (start == end) return false;
+        if (end.figure != null && end.figure.color == this.color) return false;
+        return isValidMove(start, end, board);
+    }
 }
 
 class Pawn extends Figure {
