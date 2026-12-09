@@ -1,16 +1,6 @@
 public class Board {
     Square[][] board = new Square[8][8];
     public boolean currentTurn = true;
-    Figure.Piece[] lastRowFigures = {
-            Figure.Piece.R,
-            Figure.Piece.N,
-            Figure.Piece.B,
-            Figure.Piece.Q,
-            Figure.Piece.K,
-            Figure.Piece.B,
-            Figure.Piece.N,
-            Figure.Piece.R
-    };
 
     public Board() {
         initBoard();
@@ -32,7 +22,8 @@ public class Board {
     private void fulfillBoard() {
         putPawns(6, Figure.Color.WHITE);
         putPawns(1, Figure.Color.BLACK);
-        putFigures();
+        putFigures(Figure.Color.BLACK);
+        putFigures(Figure.Color.WHITE);
     }
 
     public void printBoard() {
@@ -59,11 +50,15 @@ public class Board {
         }
     }
 
-    void putFigures() {
-        for (int i = 0; i <= 7; i++) {
-//            board[0][i].figure = new Figure(lastRowFigures[i], Figure.Color.BLACK);
-//            board[7][i].figure = new Figure(lastRowFigures[i], Figure.Color.WHITE);
+    void putFigures(Figure.Color color) {
+        int row = 0;
+        if (color == Figure.Color.WHITE) {
+            row = 7;
         }
+        board[row][1].figure = new Knight(Figure.Piece.N, color);
+        board[row][4].figure = new King(Figure.Piece.K, color);
+        board[row][4].figure = new Rook(Figure.Piece.R, color);
+        board[row][6].figure = new Knight(Figure.Piece.N, color);
     }
 
     int[] translatePosition(String pos) {

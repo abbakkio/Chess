@@ -22,8 +22,32 @@ public abstract class Figure {
     }
 
     public abstract boolean isValidMove(Square start, Square end, Square[][] board);
-}
 
+    public boolean rookCheck(Square start, Square end, Square[][] board) {
+        boolean vertical = (start.x == end.x);
+        if (vertical || (start.y == end.y)) {
+            int a = start.x;
+            int b = end.x;
+            if (vertical) {
+                a = start.y;
+                b = end.y;
+            }
+            if (a < b) {
+                int tmp = a;
+                a = b;
+                b = tmp;
+            }
+            for (int i = b + 1; i < a; i++) {
+                Square sq = vertical ? board[start.x][i] : board[i][start.y];
+                if (sq.figure != null) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+}
 
 class Pawn extends Figure {
     public Pawn(Piece piece, Color color) {
@@ -52,4 +76,51 @@ class Pawn extends Figure {
         } else return false;
     }
 
+}
+
+class Knight extends Figure {
+    public Knight(Piece piece, Color color) {
+        super(piece, color);
+    }
+
+    @Override
+    public boolean isValidMove(Square start, Square end, Square[][] board) {
+        if (start.figure.piece == Piece.N) {
+            int absX = Math.abs(start.x - end.x);
+            int absY = Math.abs(start.y - end.y);
+
+            if ((absX == 1 && absY == 2) || (absX == 2 && absY == 1)) {
+                return true;
+            } else return false;
+        } else return false;
+    }
+}
+
+class King extends Figure {
+    public King(Piece piece, Color color) {
+        super(piece, color);
+    }
+
+    @Override
+    public boolean isValidMove(Square start, Square end, Square[][] board) {
+        int absX = Math.abs(start.x - end.x);
+        int absY = Math.abs(start.y - end.y);
+        if (start.figure.piece == Piece.K) {
+            return absX <= 1 && absY <= 1;
+        } else return false;
+    }
+}
+
+class Rook extends Figure {
+    public Rook(Piece piece, Color color) {
+        super(piece, color);
+    }
+
+    @Override
+    public boolean isValidMove(Square start, Square end, Square[][] board) {
+        if (start.figure.piece == Piece.R && rookCheck(start, end, board)) {
+            return true;
+        }
+        return false;
+    }
 }
