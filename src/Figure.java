@@ -47,6 +47,29 @@ public abstract class Figure {
         }
         return false;
     }
+
+    public boolean bishopCheck(Square start, Square end, Square[][] board) {
+        int absX = Math.abs(start.x - end.x);
+        int absY = Math.abs(start.y - end.y);
+
+        int stepX = Integer.compare(end.x, start.x);
+        int stepY = Integer.compare(end.y, start.y);
+
+        if (absX == absY) {
+            int x = start.x + stepX;
+            int y = start.y + stepY;
+            while (x != end.x && y != end.y) {
+                if (board[x][y].figure != null) {
+                    return false;
+                }
+                x += stepX;
+                y += stepY;
+            }
+            return true;
+        }
+
+        return false;
+    }
 }
 
 class Pawn extends Figure {
@@ -119,6 +142,34 @@ class Rook extends Figure {
     @Override
     public boolean isValidMove(Square start, Square end, Square[][] board) {
         if (start.figure.piece == Piece.R && rookCheck(start, end, board)) {
+            return true;
+        }
+        return false;
+    }
+}
+
+class Bishop extends Figure {
+    public Bishop(Piece piece, Color color) {
+        super(piece, color);
+    }
+
+    @Override
+    public boolean isValidMove(Square start, Square end, Square[][] board) {
+        if (start.figure.piece == Piece.R && bishopCheck(start, end, board)) {
+            return true;
+        }
+        return false;
+    }
+}
+
+class Queen extends Figure {
+    public Queen(Piece piece, Color color) {
+        super(piece, color);
+    }
+
+    @Override
+    public boolean isValidMove(Square start, Square end, Square[][] board) {
+        if (start.figure.piece == Piece.R && (bishopCheck(start, end, board) || rookCheck(start, end, board))) {
             return true;
         }
         return false;

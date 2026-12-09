@@ -55,10 +55,14 @@ public class Board {
         if (color == Figure.Color.WHITE) {
             row = 7;
         }
+        board[row][0].figure = new Rook(Figure.Piece.R, color);
         board[row][1].figure = new Knight(Figure.Piece.N, color);
+        board[row][2].figure = new Bishop(Figure.Piece.B, color);
+        board[row][3].figure = new Queen(Figure.Piece.Q, color);
         board[row][4].figure = new King(Figure.Piece.K, color);
-        board[row][4].figure = new Rook(Figure.Piece.R, color);
+        board[row][5].figure = new Bishop(Figure.Piece.B, color);
         board[row][6].figure = new Knight(Figure.Piece.N, color);
+        board[row][7].figure = new Rook(Figure.Piece.R, color);
     }
 
     int[] translatePosition(String pos) {
