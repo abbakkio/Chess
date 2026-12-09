@@ -1,7 +1,15 @@
+import java.util.Scanner;
+
 public class Chess {
     public static void main(String[] args) {
         Board board = new Board();
-        board.move("Pe2e4");
-        board.printBoard();
+
+        while (true) {
+            board.printBoard();
+            Scanner scanner = new Scanner(System.in);
+            String move = scanner.nextLine();
+            board.move(move);
+        }
+
     }
 }

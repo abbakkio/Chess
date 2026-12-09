@@ -1,5 +1,6 @@
 public class Board {
     Square[][] board = new Square[8][8];
+    public boolean currentTurn = true;
     Figure.Piece[] lastRowFigures = {
             Figure.Piece.R,
             Figure.Piece.N,
@@ -42,25 +43,26 @@ public class Board {
                     if (board[i][j].figure.color == Figure.Color.BLACK) {
                         output = output.toLowerCase();
                     }
-                    System.out.print(output);
+                    System.out.print(output + " ");
                 } else {
-                    System.out.print(0);
+                    System.out.print("  ");
                 }
             }
-            System.out.println();
+            System.out.println(" " + (8 - i));
         }
+        System.out.println("a b c d e f g h");
     }
 
     void putPawns(int row, Figure.Color color) {
         for (int i = 0; i <= 7; i++) {
-            board[row][i].figure = new Figure(Figure.Piece.P, color);
+            board[row][i].figure = new Pawn(Figure.Piece.P, color);
         }
     }
 
     void putFigures() {
         for (int i = 0; i <= 7; i++) {
-            board[0][i].figure = new Figure(lastRowFigures[i], Figure.Color.BLACK);
-            board[7][i].figure = new Figure(lastRowFigures[i], Figure.Color.WHITE);
+//            board[0][i].figure = new Figure(lastRowFigures[i], Figure.Color.BLACK);
+//            board[7][i].figure = new Figure(lastRowFigures[i], Figure.Color.WHITE);
         }
     }
 
@@ -103,19 +105,29 @@ public class Board {
         String movingFigure = s.substring(0, 1);
         int[] startPos = translatePosition(s.substring(1, 3));
         int[] endPos = translatePosition(s.substring(3, 5));
+
         Square startingSquare = board[startPos[0]][startPos[1]];
+        Square endSquare = board[endPos[0]][endPos[1]];
 
         Figure figure = startingSquare.figure;
         if (figure == null) {
             throw new IllegalStateException("No piece at starting square: " + s.substring(1, 3));
         }
-        if (!figure.piece.toString().equals(movingFigure)) {
-            throw new IllegalArgumentException(
-                    "Expected " + movingFigure + " at " + s.substring(1, 3) + ", found " + figure.piece
-            );
-        }
 
-        startingSquare.figure = null;
-        board[endPos[0]][endPos[1]].figure = figure;
+        if ((figure.color == Figure.Color.WHITE && currentTurn) || (figure.color == Figure.Color.BLACK && !currentTurn)) {
+            if ((endSquare.figure == null || endSquare.figure.color != startingSquare.figure.color) && startingSquare != endSquare) {
+                if (!figure.piece.toString().equalsIgnoreCase(movingFigure)) {
+                    throw new IllegalArgumentException(
+                            "Expected " + movingFigure + " at " + s.substring(1, 3) + ", found " + figure.piece
+                    );
+                }
+                if (figure.isValidMove(startingSquare, endSquare, board)) {
+                    startingSquare.figure = null;
+                    board[endPos[0]][endPos[1]].figure = figure;
+                    currentTurn = !currentTurn;
+                }
+
+            }
+        }
     }
 }
